@@ -1,44 +1,77 @@
-# starters
+# Tiny GPT Lab
 
-Self-contained project starters. Each folder has its own `package.json`, lockfile, tests, CI entry and docs. Node 24, npm, MIT.
+Train a small GPT-style language model in your browser, on a text you pick, and watch it learn.
 
-| Folder | What it is |
-|---|---|
-| `vite-ts/` | Vite + TypeScript app. House style kit (dark default, light toggle, self-hosted fonts), credits card, Vitest, Playwright + axe, strict CSP in `public/_headers`, `wrangler.jsonc` for Workers static assets. |
-| `vite-react/` | Vite + React 19 + Tailwind v4, shadcn-ready (Kokonut UI, bklit-ui and Watermelon UI registries in `components.json`, shadcn variables mapped to house tokens), Motion, same tests and CSP as `vite-ts`. |
-| `astro-static/` | Astro static site (content/marketing). Same house kit imported from `src/` (no `public/_house` copy), external `theme-init.js`, `assetsInlineLimit: 0`, strict CSP + HSTS in `public/_headers`, `wrangler.jsonc` for Workers static assets, Vitest, Playwright + axe, size budgets. |
-| `mv3-extension/` | Chrome Manifest V3 side-panel extension. esbuild + TypeScript, house styling and credits card, Vitest, `npm run zip` for the Web Store. Only the `sidePanel` permission. |
-| `worker-proxy/` | Cloudflare Worker that proxies one upstream API. Key hidden as the `API_KEY` secret, Cache API caching, per-IP rate limit, CORS allow-list. No UI. |
+![Tiny GPT Lab training on Shakespeare: the loss falls and the samples go from noise to words](docs/demo.gif)
 
-## Pick one
-- Content or marketing site, no client state: `astro-static`.
-- Interactive web app: `vite-ts` (React or shadcn UI kits: `vite-react`).
-- Chrome extension: `mv3-extension`. API proxy or secret-hiding backend: `worker-proxy`.
+Pick a text (Shakespeare, 32,000 baby names, or paste your own), press **Train**, and a real character-level transformer starts learning in your browser tab. You see:
 
-Deploy default is Cloudflare Workers static assets (`wrangler.jsonc`); Pages is legacy. Tiers for checks: root `CLAUDE.md` section 4.
+- **A live loss curve**, with a held-back slice of the text so you can tell learning from memorising.
+- **Samples every 100 steps**, so you watch it go from random letters to names, words and play-like lines. You can also give it a start and a temperature and ask it to write.
+- **Attention maps for every head**, showing which earlier characters each head looks at when it guesses the next one.
 
-## Keep the kit in sync
-Kit files (`tokens.css`, `components.css`, `pixel/`, `icons/`, `js/`, `credits/`, `fonts/`) are copies of `_house`. Never patch a copy: diff it (`git diff --no-index --stat <_house path> <copy path>`) and re-copy, following `_house/UPGRADING.md` (sections 4 and 5).
+Nothing leaves your device: there is no server, no account and no tracking. Training runs in a Web Worker so the page stays responsive.
 
-## Use one
+![Attention maps for four heads after 600 steps on Shakespeare](docs/attention.png)
 
-GitHub "Use this template" → new **public** repo, then give Claude a project name and description: the First run steps in `CLAUDE.md` keep one starter at the root and delete the rest. Web apps deploy to Cloudflare Workers static assets (`wrangler.jsonc`, every file under 25 MiB); there is no Actions deploy workflow.
+## How it works
 
-From a local clone instead: `new-project` copies a single folder (not the whole repo) into the new project, then renames it (`package.json` name, `repository`, the `{{PROJECT}}` placeholder in the credits card, `docs/`), runs `git init` with the one project identity, and installs with `npm ci --ignore-scripts` semantics.
+The model is a small GPT-2 style decoder written from scratch in TypeScript, with an explicit forward and backward pass for each layer, in the style of Andrej Karpathy's [llm.c](https://github.com/karpathy/llm.c) (MIT).
 
-By hand:
+| | Tiny (default) | Small |
+|---|---|---|
+| Layers | 2 | 3 |
+| Heads | 4 | 4 |
+| Embedding width | 48 | 64 |
+| Context | 48 characters | 64 characters |
+| Batch | 8 | 8 |
+
+- **Tokens:** one token per character found in the text (up to 256).
+- **Training:** AdamW (learning rate 0.003 with a 20-step warm-up, weight decay 0.01), gradient clipping at 1.0, a 90/10 split between training and held-back text, up to 3,000 steps.
+- **Speed:** a blocked matrix-multiply kernel gives about 12 steps a second for the Tiny model even in a headless test browser on a shared cloud machine. On Shakespeare the loss falls from about 4.2 (random guessing) to about 2.3 in the first minute.
+- **Correctness:** every gradient is checked against finite differences in `tests/gradcheck.test.ts`, and the trainer has known-answer tests (it must learn a repeating pattern exactly).
+
+## Run it locally
+
+You need Node.js 24 (see `.nvmrc`).
 
 ```bash
-cp -r vite-ts ../my-app && cd ../my-app
-npm install --ignore-scripts
-npm run typecheck && npm run lint && npm test && npm run build
+npm ci --ignore-scripts
+npm run dev            # open the printed local address
 ```
 
-Every folder passes `typecheck`, `lint`, `test` and `build`. `vite-ts`, `vite-react` and `astro-static` also pass their e2e (Playwright, axe). CI (`.github/workflows/ci.yml`) is self-contained (repos made from this template are public and cannot call workflows in a private repo) and runs one matrix job per folder.
+Checks:
 
-## Provided as is
+```bash
+npm run check          # typecheck + lint + unit tests
+npm run build          # outputs dist/
+npm run check:budgets  # bundle size limits, after build
+npm run test:e2e       # Playwright browser tests (desktop and 375 px phone width)
+```
 
-No warranty. Nothing here runs install-time scripts. See each folder's README for the secrets and network calls it needs. Licence: MIT (`LICENSE`); the credits card art is not MIT (`NOTICE.md`); third-party material is in `THIRD_PARTY_NOTICES.md`.
+The first browser test run needs `npx playwright install chromium`.
+
+## Deploy
+
+It is a static site. Cloudflare Pages builds it from this repo with build command `npm run build` and output folder `dist`. `public/_headers` ships a strict Content Security Policy with no outside hosts. The one-time setup is in `docs/NEEDS-VIN.md`.
+
+## Secrets and network
+
+None. The app makes no calls to other sites, uses no analytics and stores only your theme choice in `localStorage`. The two bundled texts are served from the same site, and fonts are self-hosted. Text you paste stays in your browser.
+
+## Texts
+
+- **Shakespeare:** the "tiny Shakespeare" collection from Andrej Karpathy's [char-rnn](https://github.com/karpathy/char-rnn) (repo licence MIT; Shakespeare's plays are public domain).
+- **Baby names:** `names.txt` from Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) (MIT), drawn from US Social Security Administration baby name data (public data).
+
+Full details in `THIRD_PARTY_NOTICES.md`.
+
+## Licence
+
+MIT for the code (see `LICENSE`). The credits card art and the Vin's Atelier logo are all rights reserved (see `NOTICE.md`).
+
+Provided as is, without warranty.
 
 ## Credits
-Designed and built by Vin, Vin's Atelier (https://vwesley.dev). Logo by @portus_workstation / @wason25_pz (Instagram); the logo is all rights reserved (see NOTICE.md), not covered by the MIT licence.
+
+Designed and built by Vin, Vin's Atelier (https://vwesley.dev). The model code follows the structure of [llm.c](https://github.com/karpathy/llm.c) by Andrej Karpathy (MIT). Logo by @portus_workstation / @wason25_pz (Instagram); the logo is all rights reserved (see NOTICE.md), not covered by the MIT licence.
