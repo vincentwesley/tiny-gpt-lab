@@ -1,13 +1,16 @@
-# CLAUDE.md (Vincent Wesley, cloud sessions)
+# CLAUDE.md: Tiny GPT Lab (Vincent Wesley, cloud sessions)
 
-## First run (only while `vite-ts/`, `vite-react/`, `astro-static/`, `mv3-extension/` and `worker-proxy/` still exist at the repo root)
-This repo is a template of five starters. When I give you a project name and description, do this before anything else, without asking:
-1. Pick the starter that fits (vite-ts = plain web app, vite-react = React web app or anything wanting Kokonut UI / bklit-ui / Watermelon UI / shadcn components, astro-static = content/static site, mv3-extension = Chrome extension, worker-proxy = API proxy Worker). Default to vite-ts.
-2. Move that starter's contents to the repo root, delete the other starter folders and the monorepo README, and keep `.claude/`, `.github/workflows/ci.yml` and `.github/workflows/automerge.yml` (automerge merges `claude/*` PRs once CI passes; never delete either or rename the CI workflow, which must stay named `CI`).
-3. Merge the starter's CLAUDE.md into this file, then delete this whole "First run" section.
-4. Replace `{{PROJECT}}` and the `package.json` name/repository with the project name. In `.github/workflows/ci.yml` change the matrix to `dir: ['.']` (keep it self-contained: a public repo cannot call workflows in the private `vincentwesley/house`). In `.github/dependabot.yml` keep one `npm` entry with `directory: /` plus the `github-actions` entry. Add `.claude` to the ESLint ignores.
-5. Build the MVP from my description. If I gave no must-haves, keep it to the smallest useful version.
-6. Run typecheck + lint + test + build, update `docs/next-session.md`, commit, open a PR, and report in 2 lines.
+Tiny GPT Lab trains a small character-level transformer (a "tiny GPT") right in the browser, on a text you pick, and shows the loss curve, generated samples and attention per head. No server, no network calls, no tracking.
+
+## Project rules (from the vite-ts starter)
+- Read `docs/next-session.md` first; update it when state changes.
+- Node 24, npm only, commit `package-lock.json`, install with `npm ci --ignore-scripts`. No install-time scripts.
+- Checks that must stay green: `npm run typecheck && npm run lint && npm test && npm run build && npm run check:budgets && npm run test:e2e`
+- Dark is the default; light only via the toggle. Reuse hs- classes from src/tokens.css.
+- Keep public/_headers strict: no inline scripts, no third-party hosts.
+- The model lives in `src/model/` and must stay framework-free and testable in Node (no DOM). Every layer has a hand-written backward pass that `tests/gradcheck.test.ts` checks against finite differences; keep that test passing when touching any layer.
+- Training runs in a Web Worker (`src/worker/`); the UI thread never does math heavier than drawing.
+- Texts in `public/texts/` must be public domain or openly licensed and credited in `THIRD_PARTY_NOTICES.md`.
 
 ## Who
 Vincent Wesley (GitHub: vincentwesley).
@@ -73,7 +76,7 @@ Commit it with the session's work. Skip this only when the session changed nothi
 
 ## Done when
 
-Each starter (vite-ts, mv3-extension, worker-proxy) creates a working repo with passing CI from the template; change starters only when a new project hits a real gap.
+Done when: live at a public URL where a small character-level transformer trains in the browser on a chosen text, generates samples and shows attention per head, with a README and a demo GIF.
 
 Once this is met, the project is finished: don't add features or polish, only fix real bugs.
 

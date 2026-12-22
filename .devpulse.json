@@ -1,0 +1,6 @@
+{
+  "showcase": {
+    "tagline": "Train a small GPT-style language model in your browser, on a text you pick, and watch it learn.",
+    "image": "docs/demo.gif"
+  }
+}
