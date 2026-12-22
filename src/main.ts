@@ -163,6 +163,7 @@ function onWorker(msg: FromWorker): void {
       setStatus(`Training on ${formatInt(msg.vocabSize)} different characters with ${formatInt(msg.params)} parameters.`);
       setPhase("training");
       send({ type: "start" });
+      onPickChange(); // the pick may have changed while the text loaded: pause and offer a fresh model
       redrawAll();
       break;
     }
@@ -237,9 +238,12 @@ async function startFresh(): Promise<void> {
   setPhase("loading");
   setStatus("Loading the text…");
   clearRun();
+  // The key of what is being loaded, taken before the wait: a pick changed while the text downloads must not
+  // be recorded as this model's (the page would then offer Pause and Resume for a model trained on the old pick).
+  const key = currentKey();
   try {
     const text = await loadText();
-    setupKey = currentKey();
+    setupKey = key;
     const t = TEXTS.find((x) => x.id === id);
     attText.value = t ? t.attentionPrompt : [...text].slice(0, 24).join("");
     worker = newWorker();

@@ -63,3 +63,23 @@ test("own text trains too", async ({ page }) => {
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.locator("#status")).toContainText("Cleared");
 });
+
+test("changing the text while it downloads doesn't pass the old model off as the new pick", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Hold the Shakespeare download until the pick has changed.
+  let release: () => void = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/texts/shakespeare.txt", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("radio", { name: /Shakespeare/ }).check();
+  await page.getByRole("button", { name: "Train", exact: true }).click();
+  await expect(page.locator("#status")).toHaveText("Loading the text…");
+  await page.getByRole("radio", { name: /Baby names/ }).check();
+  release();
+  // The model trains on Shakespeare, so the page offers a fresh model for Baby names, not Pause/Resume.
+  await expect(page.locator("#status")).toContainText("You changed the text or size", { timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Train new model" })).toBeVisible();
+});
