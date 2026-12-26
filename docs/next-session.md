@@ -2,10 +2,13 @@
 
 ## Status
 - Status: In review
-- Updated: 2026-12-25
+- Updated: 2026-12-26
 - This session (22 Dec, builder): one draft off main applies Dependabot #10 (8 dev tools) and #11 (motion 14 to 15) together, tested here; bug hunt over the model, trainer and worker fixed one real bug: changing the text while it downloaded made the page treat the old model as the new pick (Pause/Resume instead of "Train new model"). Also (25 Dec): the README opens with where to run it, the stage and a picture. Also (25 Dec): Dependabot follows house's preset (monthly, one group, a week's wait after a release).
 - Next step: Vin merges the draft, closes Dependabot #2-#11 (old starter folders, and the two this draft covers), and connects Cloudflare Pages (docs/NEEDS-VIN.md)
-- Waiting on Vin: merge the draft, close the Dependabot PRs, Cloudflare Pages
+- Waiting on Vin: Vin Steps 41, put it online on Cloudflare Pages (docs/NEEDS-VIN.md, section 2); also merge this draft and close the Dependabot PRs
+
+## Known gaps
+- Red check on main (26 Dec): it is the Automerge workflow declining this draft ("Pull request is still a draft"). GitHub files workflow_run runs under main's newest commit, so it shows there; no code or CI fault. It goes away once this draft is merged.
 
 ## Before anything
 1. Read CLAUDE.md, docs/HANDOVER.md and docs/PLAN.md.
