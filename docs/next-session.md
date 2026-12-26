@@ -1,11 +1,14 @@
 > Update at the end of any session that changed state. Keep it lean.
 
 ## Status
-- Status: MVP built, waiting on Vin to merge the draft PR and connect Cloudflare Pages
-- Updated: 2026-12-21
-- This session (21 Dec, manager): added `.devpulse.json` so the DevPulse hub shows a one-line description and a cover picture for this project (the repo has no GitHub description). Earlier: built the whole app (model, worker training, loss chart, samples, attention maps), tests, README, demo GIF and docs
-- Next step: once live, add the address to the README and the tracker row (Autopilot Projects, ML-08); then only fix real bugs
-- Waiting on Vin: merge the PR and follow docs/NEEDS-VIN.md
+- Status: In review
+- Updated: 2026-12-26
+- This session (22 Dec, builder): one draft off main applies Dependabot #10 (8 dev tools) and #11 (motion 14 to 15) together, tested here; bug hunt over the model, trainer and worker fixed one real bug: changing the text while it downloaded made the page treat the old model as the new pick (Pause/Resume instead of "Train new model"). Also (25 Dec): the README opens with where to run it, the stage and a picture. Also (25 Dec): Dependabot follows house's preset (monthly, one group, a week's wait after a release).
+- Next step: Vin merges the draft, closes Dependabot #2-#11 (old starter folders, and the two this draft covers), and connects Cloudflare Pages (docs/NEEDS-VIN.md)
+- Waiting on Vin: Vin Steps 41, put it online on Cloudflare Pages (docs/NEEDS-VIN.md, section 2); also merge this draft and close the Dependabot PRs
+
+## Known gaps
+- Red check on main (26 Dec): it is the Automerge workflow declining this draft ("Pull request is still a draft"). GitHub files workflow_run runs under main's newest commit, so it shows there; no code or CI fault. It goes away once this draft is merged.
 
 ## Before anything
 1. Read CLAUDE.md, docs/HANDOVER.md and docs/PLAN.md.

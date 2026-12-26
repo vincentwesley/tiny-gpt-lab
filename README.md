@@ -2,6 +2,8 @@
 
 Train a small GPT-style language model in your browser, on a text you pick, and watch it learn.
 
+**Live:** not yet; run it with `npm ci --ignore-scripts && npm run dev` · **Stage:** finished; only real bugs get fixed
+
 ![Tiny GPT Lab training on Shakespeare: the loss falls and the samples go from noise to words](docs/demo.gif)
 
 Pick a text (Shakespeare, 32,000 baby names, or paste your own), press **Train**, and a real character-level transformer starts learning in your browser tab. You see:
