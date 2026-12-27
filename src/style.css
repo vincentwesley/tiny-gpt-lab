@@ -84,3 +84,9 @@ select { width: auto; max-width: 100%; font-family: var(--font-body); }
 .head figcaption { font: 400 0.75rem var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
 
 .about ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
+
+/* Windows contrast themes replace every background and drop shadows: what is chosen or drawn as a small shape is redrawn with the theme's own colours. */
+@media (forced-colors: active) {
+  .sw--train, .sw--val { forced-color-adjust: none; }
+  .choice:has(input:checked) { outline: 3px solid Highlight; }
+}
