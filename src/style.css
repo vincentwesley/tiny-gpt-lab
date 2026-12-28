@@ -13,7 +13,7 @@ h2 { font-size: var(--step-2); display: flex; align-items: center; gap: 0.6rem; 
 .top .hs-eyebrow, .top .lede { flex-basis: 100%; }
 .top h1 { margin: 0; }
 .lede { margin: 0; max-width: 44rem; color: var(--fg-muted); font-size: var(--step-1); }
-main { display: grid; gap: 1.75rem; padding-bottom: 3rem; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-bottom: 3rem; }
 .mono { font-family: var(--font-mono); }
 a { color: var(--accent); }
 
@@ -23,7 +23,7 @@ a { color: var(--accent); }
 .hs-btn--quiet { color: var(--fg); background: var(--bg-elev); border-color: var(--border-strong); }
 .hs-btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
 
-.step { display: grid; gap: 0.85rem; padding: 1.25rem 1.25rem 1.5rem; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; padding: 1.25rem 1.25rem 1.5rem; }
 .num {
   display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; flex: none;
   font: 400 0.9rem var(--font-label); color: var(--accent-fg); background: var(--accent);
@@ -32,7 +32,7 @@ a { color: var(--accent); }
 .hint, .status, .sample-meta { margin: 0; color: var(--fg-muted); }
 .status { color: var(--fg); font-weight: 500; min-height: 1.55em; }
 
-.choices { border: 0; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.choices { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.6rem; } /* a fieldset is min-content wide by default */
 #text-choices { display: grid; gap: 0.6rem; }
 .choice {
   display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.7rem 0.85rem; cursor: pointer;
@@ -40,7 +40,7 @@ a { color: var(--accent); }
 }
 .choice:has(input:checked) { box-shadow: 0 -2px var(--accent), 0 2px var(--accent), -2px 0 var(--accent), 2px 0 var(--accent); }
 .choice input { margin-top: 0.3rem; accent-color: var(--accent); width: 1.1rem; height: 1.1rem; flex: none; }
-.choice span { display: grid; }
+.choice span { display: grid; min-width: 0; }
 .choice small { color: var(--fg-muted); font-size: var(--step--1); }
 
 .own { display: grid; gap: 0.4rem; }
@@ -52,8 +52,8 @@ textarea { resize: vertical; }
 select { width: auto; max-width: 100%; font-family: var(--font-body); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.85rem; }
 .row > label { font-weight: 600; }
-.row > input[type="text"], .row > textarea { flex: 1 1 14rem; width: auto; }
-.row input[type="range"] { flex: 1 1 12rem; accent-color: var(--accent); min-height: 44px; }
+.row > input[type="text"], .row > textarea { flex: 1 1 min(100%, 14rem); width: auto; min-width: 0; }
+.row input[type="range"] { flex: 1 1 min(100%, 12rem); min-width: 0; accent-color: var(--accent); min-height: 44px; }
 .buttons { gap: 0.85rem 1rem; }
 
 .chart-wrap { width: 100%; min-width: 0; }
@@ -65,7 +65,7 @@ select { width: auto; max-width: 100%; font-family: var(--font-body); }
 .sw--val { background: var(--fx-2); height: 0.45rem; width: 0.45rem; }
 .sw--base { border-top: 2px dashed var(--fg-muted); height: 0; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.6rem; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 0.6rem; margin: 0; }
 .stats div { padding: 0.55rem 0.7rem; background: var(--bg); box-shadow: var(--pix); }
 .stats dt { font: 400 0.7rem var(--font-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
 .stats dd { margin: 0; font: 600 var(--step-1) var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -89,4 +89,12 @@ select { width: auto; max-width: 100%; font-family: var(--font-body); }
 @media (forced-colors: active) {
   .sw--train, .sw--val { forced-color-adjust: none; }
   .choice:has(input:checked) { outline: 3px solid Highlight; }
+}
+
+/* Very large text (a phone's text setting turned up: from about 120% on a 360px screen): long words and buttons wrap and
+   the logo picker wraps instead of running off the side. At normal sizes none of this applies. */
+@media (max-width: 18.99rem) {
+  :where(h1, h2, h3, p, li, label, button, dd, dt, strong, small) { overflow-wrap: anywhere; }
+  .row > * { max-width: 100%; }
+  .studio-signoff .logo-pick { flex-wrap: wrap; border-radius: 1.5rem; }
 }
