@@ -23,7 +23,7 @@ export type FromWorker =
       hasValidation: boolean;
     }
   | { type: "progress"; points: LossPoint[]; val: LossPoint | null; stepsPerSec: number; running: boolean; done: boolean }
-  | { type: "sample-result"; id: number; step: number; text: string; prompt: string }
+  | { type: "sample-result"; id: number; step: number; text: string; prompt: string; /** Characters of the start the model has never seen: left out of what it read. */ skipped: string[] }
   | { type: "attention-result"; id: number; step: number; chars: string[]; maps: Float32Array[][] }
   | { type: "error"; message: string };
 

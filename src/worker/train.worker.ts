@@ -47,7 +47,7 @@ function loop(): void {
       if (trainer.step % AUTO_SAMPLE_EVERY === 0) {
         const prompt = "\n";
         const text = trainer.generate(prompt, 200, 0.8, autoSeed++);
-        post({ type: "sample-result", id: AUTO_SAMPLE_ID, step: trainer.step, text, prompt });
+        post({ type: "sample-result", id: AUTO_SAMPLE_ID, step: trainer.step, text, prompt, skipped: [] });
         break;
       }
     }
@@ -95,7 +95,7 @@ scope.onmessage = (e) => {
       case "sample": {
         if (!trainer) return;
         const text = trainer.generate(msg.prompt, msg.length, msg.temperature, msg.seed);
-        post({ type: "sample-result", id: msg.id, step: trainer.step, text, prompt: msg.prompt });
+        post({ type: "sample-result", id: msg.id, step: trainer.step, text, prompt: msg.prompt, skipped: trainer.tokenizer.unknown(msg.prompt) });
         break;
       }
       case "attention": {

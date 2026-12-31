@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLoss, smooth, spokenChar, strongestLinks, visibleChar } from "../src/ui/format";
+import { formatLoss, skippedNote, smooth, spokenChar, strongestLinks, visibleChar } from "../src/ui/format";
 import { niceStep } from "../src/ui/chart";
 
 describe("format helpers", () => {
@@ -13,6 +13,13 @@ describe("format helpers", () => {
     expect(formatLoss(2.34567)).toBe("2.346");
     expect(formatLoss(null)).toBe("–");
     expect(formatLoss(NaN)).toBe("–");
+  });
+  it("says when a start held characters the model never saw", () => {
+    expect(skippedNote("mar", [])).toBe("");
+    expect(skippedNote("Mar", ["M"])).toBe(" It has never seen “M”, so it read your start without it.");
+    expect(skippedNote("Zoë X", ["Z", "ë", " ", "X"])).toBe(" It has never seen “Z”, “ë”, “·”, “X”, so it read your start without them.");
+    expect(skippedNote("ABCDEFGa", ["A", "B", "C", "D", "E", "F", "G"])).toContain("and 2 more");
+    expect(skippedNote("XYZ", ["X", "Y", "Z"])).toBe(" It has never seen any of your start's characters, so it began on its own.");
   });
   it("smooths a series", () => {
     expect(smooth([4, 0], 0.5)).toEqual([4, 2]);

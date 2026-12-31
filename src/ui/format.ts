@@ -14,6 +14,20 @@ export function spokenChar(ch: string): string {
   return ch;
 }
 
+/**
+ * What the model did with a start that holds characters it has never seen (it reads only the ones it knows).
+ * Empty when it knew them all.
+ */
+export function skippedNote(prompt: string, skipped: readonly string[]): string {
+  if (!skipped.length) return "";
+  const known = [...prompt].some((ch) => !skipped.includes(ch));
+  const shown = skipped.slice(0, 5).map((ch) => `“${visibleChar(ch)}”`).join(", ");
+  const more = skipped.length > 5 ? ` and ${skipped.length - 5} more` : "";
+  return known
+    ? ` It has never seen ${shown}${more}, so it read your start without ${skipped.length === 1 ? "it" : "them"}.`
+    : ` It has never seen any of your start's characters, so it began on its own.`;
+}
+
 export function formatLoss(x: number | null | undefined): string {
   return x === null || x === undefined || !Number.isFinite(x) ? "–" : x.toFixed(3);
 }

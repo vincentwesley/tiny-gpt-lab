@@ -40,6 +40,15 @@ test("trains on baby names: loss falls, it writes, and attention shows per head"
   await page.getByRole("button", { name: "Write 300 characters" }).click();
   await expect(page.locator("#sample-meta")).toContainText("carrying on from your start");
   await expect(page.locator("#sample")).toHaveText(/^mar[\s\S]{300}$/);
+  await expect(page.locator("#sample-meta")).toHaveText(/carrying on from your start:$/);
+
+  // A start with letters the model never saw (the names are lower case) says what it did with them.
+  await page.getByRole("textbox", { name: "Start with" }).fill("Mar");
+  await page.getByRole("button", { name: "Write 300 characters" }).click();
+  await expect(page.locator("#sample-meta")).toContainText("It has never seen “M”, so it read your start without it.");
+  await page.getByRole("textbox", { name: "Start with" }).fill("XYZ");
+  await page.getByRole("button", { name: "Write 300 characters" }).click();
+  await expect(page.locator("#sample-meta")).toContainText("never seen any of your start's characters");
 
   // The loss chart describes itself for screen readers.
   await expect(page.locator("#chart")).toHaveAttribute("aria-label", /training loss \d\.\d{3}/);
@@ -62,4 +71,24 @@ test("own text trains too", async ({ page }) => {
   await expect(page.locator("#st-step")).not.toHaveText("0", { timeout: 15_000 });
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.locator("#status")).toContainText("Cleared");
+});
+
+test("changing the text while it downloads doesn't pass the old model off as the new pick", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Hold the Shakespeare download until the pick has changed.
+  let release: () => void = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/texts/shakespeare.txt", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("radio", { name: /Shakespeare/ }).check();
+  await page.getByRole("button", { name: "Train", exact: true }).click();
+  await expect(page.locator("#status")).toHaveText("Loading the text…");
+  await page.getByRole("radio", { name: /Baby names/ }).check();
+  release();
+  // The model trains on Shakespeare, so the page offers a fresh model for Baby names, not Pause/Resume.
+  await expect(page.locator("#status")).toContainText("You changed the text or size", { timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Train new model" })).toBeVisible();
 });
