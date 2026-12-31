@@ -40,6 +40,15 @@ test("trains on baby names: loss falls, it writes, and attention shows per head"
   await page.getByRole("button", { name: "Write 300 characters" }).click();
   await expect(page.locator("#sample-meta")).toContainText("carrying on from your start");
   await expect(page.locator("#sample")).toHaveText(/^mar[\s\S]{300}$/);
+  await expect(page.locator("#sample-meta")).toHaveText(/carrying on from your start:$/);
+
+  // A start with letters the model never saw (the names are lower case) says what it did with them.
+  await page.getByRole("textbox", { name: "Start with" }).fill("Mar");
+  await page.getByRole("button", { name: "Write 300 characters" }).click();
+  await expect(page.locator("#sample-meta")).toContainText("It has never seen “M”, so it read your start without it.");
+  await page.getByRole("textbox", { name: "Start with" }).fill("XYZ");
+  await page.getByRole("button", { name: "Write 300 characters" }).click();
+  await expect(page.locator("#sample-meta")).toContainText("never seen any of your start's characters");
 
   // The loss chart describes itself for screen readers.
   await expect(page.locator("#chart")).toHaveAttribute("aria-label", /training loss \d\.\d{3}/);

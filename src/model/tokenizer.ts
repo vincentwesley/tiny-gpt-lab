@@ -42,6 +42,13 @@ export class CharTokenizer {
     return s;
   }
 
+  /** The distinct characters of `text` that are not in the vocabulary, in the order they first appear. */
+  unknown(text: string): string[] {
+    const out = new Set<string>();
+    for (const ch of text) if (!this.index.has(ch)) out.add(ch);
+    return [...out];
+  }
+
   has(ch: string): boolean {
     return this.index.has(ch);
   }

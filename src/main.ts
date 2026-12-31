@@ -6,7 +6,7 @@ import { applyTheme, nextTheme, type Theme } from "./theme";
 import { MIN_TEXT_CHARS, MODEL_SIZES } from "./model/sizes";
 import { MAX_OWN_CHARS, OWN_TEXT_ID, TEXTS } from "./texts";
 import { drawLossChart } from "./ui/chart";
-import { formatInt, formatLoss, smooth } from "./ui/format";
+import { formatInt, formatLoss, skippedNote, smooth } from "./ui/format";
 import { drawHeatmap } from "./ui/heatmap";
 import { AUTO_SAMPLE_ID, MAX_STEPS, type FromWorker, type LossPoint, type ToWorker } from "./worker/protocol";
 
@@ -183,9 +183,10 @@ function onWorker(msg: FromWorker): void {
     }
     case "sample-result": {
       const auto = msg.id === AUTO_SAMPLE_ID;
+      const note = auto ? "" : skippedNote(msg.prompt, msg.skipped);
       sampleMeta.textContent = auto
         ? `Written on its own at step ${formatInt(msg.step)}:`
-        : `Written at step ${formatInt(msg.step)}${msg.prompt ? ", carrying on from your start" : ""}:`;
+        : `Written at step ${formatInt(msg.step)}${msg.prompt ? ", carrying on from your start" : ""}${note ? `.${note}` : ":"}`;
       sampleOut.textContent = (auto ? "" : msg.prompt) + msg.text;
       if (!reducedMotion()) animate(sampleOut, { opacity: [0.4, 1] }, { duration: 0.3 });
       if (auto) requestAttention();

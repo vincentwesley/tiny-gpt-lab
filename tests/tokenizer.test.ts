@@ -24,4 +24,10 @@ describe("CharTokenizer", () => {
     const tok = CharTokenizer.fromText("abc");
     expect(Array.from(tok.encode("axb"))).toEqual([0, 1]);
   });
+
+  it("names the characters it has not seen, once each, in order", () => {
+    const tok = CharTokenizer.fromText("abc 🙂");
+    expect(tok.unknown("Mabx🙂xÉ")).toEqual(["M", "x", "É"]);
+    expect(tok.unknown("cab")).toEqual([]);
+  });
 });
